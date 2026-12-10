@@ -21,8 +21,9 @@ You lay out your pages on a template of the sheet. ZineMaker puts every page in 
 - **Preview** flips through the finished booklet page by page, at any stage of the layout.
 - **Photos**
   - Drop photos in from Finder or pick them from your Photos library.
-  - Drag to pan, pinch to zoom, twist to rotate. Fill, fit, straighten and 90° buttons.
-  - A page can hold a grid of up to 16 photos, with optional square cells.
+  - Dropping a photo on a page that already has photos adds it. The grid grows to fit, up to 16 photos a page, with optional square cells. Use Replace in the inspector to swap one out.
+  - Each photo scales and rotates on its own: drag to pan, pinch to zoom, twist to rotate. Fill, fit, straighten and 90° buttons.
+  - Rotation catches at 0°, 90°, 180° and 270°, so it is easy to get a photo square.
   - Drag a photo to another page to move or swap it.
   - Border or borderless, set per page, with adjustable border width, gap and background colour.
 - **Two-page spreads**: merge a pair of facing pages into one wide landscape panel.
@@ -109,6 +110,8 @@ The 16-page layout was worked out for this app and is less common than the 8-pag
 
 Zines are saved as `.zine` packages: a `zine.json` file describing the layout and an `images` folder holding the photos. Photos are copied into the document when you add them, so a `.zine` file is self-contained.
 
+Opening a document is bounded: layout values are clamped to sane ranges, and images that are oversized, unreadable or not used by the layout are skipped. A damaged or hand-edited `.zine` should open with gaps, not hang the app.
+
 ## Project layout
 
 | File | What it holds |
@@ -123,6 +126,7 @@ Zines are saved as `.zine` packages: a `zine.json` file describing the layout an
 | `ZineMaker/ImageStore.swift` | Photo import, storage and tone-adjusted copies |
 | `ZineMaker/QRCode.swift` | QR code generation as vector shapes |
 | `ZineMaker/ZineDocument.swift` | Reading and writing `.zine` packages |
+| `ZineMaker/Limits.swift` | Limits applied to a document and its images as it is opened |
 
 ## License
 
