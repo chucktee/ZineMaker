@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Zine documents (they contain your photos)
+*.zine
+
+# Claude Code local settings
+.claude/
