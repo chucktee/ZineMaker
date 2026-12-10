@@ -6,6 +6,8 @@
 
 A macOS app for making photo zines from a single sheet of printer paper.
 
+![The print sheet for an 8-page zine, with fold and cut lines, next to the inspector](docs/screenshot.png)
+
 You lay out your pages on a template of the sheet. ZineMaker puts every page in the right panel, the right way up, so that after you print, cut and fold, the booklet reads in order.
 
 ## Features
