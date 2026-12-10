@@ -125,7 +125,7 @@ final class ImageStore: @unchecked Sendable {
 
     /// Longest edge kept on import. A two-page spread on Letter is 5.5" wide, so this is
     /// still well over 500 dpi.
-    private static let maxPixels = 3000
+    static let maxPixels = 3000
 
     static func normalized(url: URL) -> Data? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }

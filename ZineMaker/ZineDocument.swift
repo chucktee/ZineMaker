@@ -19,14 +19,19 @@ struct ZineDocument: FileDocument {
               let json = root.fileWrappers?["zine.json"]?.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        var decoded = try JSONDecoder().decode(ZineData.self, from: json)
-        while decoded.slots.count < ZineFormat.maxSlots { decoded.slots.append(Slot()) }
-        zine = decoded
+        guard json.count <= Limits.maxJSONBytes else { throw CocoaError(.fileReadTooLarge) }
+        // Decoding also clamps every value to a sane range (see Limits.swift).
+        zine = try JSONDecoder().decode(ZineData.self, from: json)
 
+        // Only photos the layout uses are loaded, and each is checked before it is kept.
+        let wanted = zine.referencedImageIDs
         for (name, wrapper) in root.fileWrappers?["images"]?.fileWrappers ?? [:] {
             let stem = (name as NSString).deletingPathExtension
-            if let id = UUID(uuidString: stem), let data = wrapper.regularFileContents {
-                ImageStore.shared.register(data, id: id)
+            guard let id = UUID(uuidString: stem), wanted.contains(id), wrapper.isRegularFile else { continue }
+            if let size = wrapper.fileAttributes[FileAttributeKey.size.rawValue] as? NSNumber,
+               size.intValue > Limits.maxImageBytes { continue }
+            if let data = wrapper.regularFileContents, let safe = ImageStore.vetted(data) {
+                ImageStore.shared.register(safe, id: id)
             }
         }
     }

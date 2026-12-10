@@ -532,7 +532,7 @@ extension ZineData {
         trimMM = try c.decodeIfPresent(Double.self, forKey: .trimMM) ?? trimMM
         format = try c.decodeIfPresent(ZineFormat.self, forKey: .format) ?? format
         slots = try c.decodeIfPresent([Slot].self, forKey: .slots) ?? slots
-        while slots.count < ZineFormat.maxSlots { slots.append(Slot()) }
+        sanitize()
     }
 
     /// Photos on the pages that actually print (the hidden half of a merged/split slot is skipped).
