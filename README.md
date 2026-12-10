@@ -121,3 +121,7 @@ Zines are saved as `.zine` packages: a `zine.json` file describing the layout an
 | `ZineMaker/ImageStore.swift` | Photo import, storage and tone-adjusted copies |
 | `ZineMaker/QRCode.swift` | QR code generation as vector shapes |
 | `ZineMaker/ZineDocument.swift` | Reading and writing `.zine` packages |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
