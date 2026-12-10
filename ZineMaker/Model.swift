@@ -728,6 +728,12 @@ enum CellMath {
         return min(cell.width / rw, cell.height / rh)
     }
 
+    /// Soft stops: an angle within `tolerance` of 0, 90, 180 or 270 degrees lands on it.
+    static func snappedDegrees(_ d: Double, tolerance: Double = 5) -> Double {
+        let nearest = (d / 90).rounded() * 90
+        return abs(d - nearest) <= tolerance ? nearest : d
+    }
+
     static func normalizedDegrees(_ d: Double) -> Double {
         var v = d.truncatingRemainder(dividingBy: 360)
         if v > 180 { v -= 360 }

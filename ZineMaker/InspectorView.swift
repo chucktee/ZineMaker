@@ -310,7 +310,8 @@ private struct CellInspector: View {
 
             if cell.imageID != nil {
                 Slider(value: $cell.zoom, in: 0.2...6) { Text("Scale") }
-                Slider(value: $cell.rotation, in: -180...180) { Text("Rotate") }
+                Slider(value: snapping($cell.rotation), in: -180...180) { Text("Rotate") }
+                    .help("Rotate. It catches at 0°, 90°, 180° and 270°.")
                 HStack {
                     Button { rotate(-90) } label: { Image(systemName: "rotate.left") }
                         .help("Rotate 90° left")
@@ -415,7 +416,8 @@ private struct OverlayInspector: View {
                     .foregroundStyle(.secondary)
             }
 
-            Slider(value: $overlay.rotation, in: -180...180) { Text("Rotate") }
+            Slider(value: snapping($overlay.rotation), in: -180...180) { Text("Rotate") }
+                    .help("Rotate. It catches at 0°, 90°, 180° and 270°.")
             HStack {
                 Button { rotate(-90) } label: { Image(systemName: "rotate.left") }
                 Button { rotate(90) } label: { Image(systemName: "rotate.right") }
@@ -522,4 +524,10 @@ private struct FontBrowser: View {
         }
         .frame(width: 340, height: 460)
     }
+}
+
+/// A rotation binding whose slider catches at the quarter turns.
+private func snapping(_ value: Binding<Double>) -> Binding<Double> {
+    Binding(get: { value.wrappedValue },
+            set: { value.wrappedValue = CellMath.snappedDegrees($0) })
 }

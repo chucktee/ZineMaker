@@ -130,27 +130,33 @@ struct PanelView: View {
         )
     }
 
-    /// Puts the first image in the target cell, the rest in empty cells, and grows the grid
-    /// for any that are left over.
+    /// Dropped photos are added to the page: they fill empty frames first (the one they were
+    /// dropped on, if it is empty, then the others) and the grid grows for the rest. A photo
+    /// already on the page is only replaced when the page is full.
     private func place(_ ids: [UUID], startingAt start: Int) {
         guard !ids.isEmpty else { return }
         var remaining = ids[...]
+        var firstPlaced: Int?
         let count = panel.cells.count
-        let order = Array(start..<max(start, count)) + Array(0..<min(start, count))
-        for (n, idx) in order.enumerated() {
+        let order = Array(min(start, count)..<count) + Array(0..<min(start, count))
+        for idx in order {
             guard let id = remaining.first else { break }
-            if n == 0 || panel.cells[idx].imageID == nil {
+            if panel.cells[idx].imageID == nil {
                 panel.cells[idx] = ImageCell(imageID: id)
                 remaining = remaining.dropFirst()
+                if firstPlaced == nil { firstPlaced = idx }
             }
         }
         while let id = remaining.first, panel.cells.count < Panel.maxCells {
             panel.cells.append(ImageCell(imageID: id))
             remaining = remaining.dropFirst()
+            if firstPlaced == nil { firstPlaced = panel.cells.count - 1 }
         }
-        if !panel.cells.isEmpty {
-            selection = .cell(ref, min(start, panel.cells.count - 1))
+        if firstPlaced == nil, let id = remaining.first, start < panel.cells.count {
+            panel.cells[start] = ImageCell(imageID: id)
+            firstPlaced = start
         }
+        if let firstPlaced { selection = .cell(ref, firstPlaced) }
     }
 }
 
@@ -255,9 +261,12 @@ struct CellView: View {
         )
         .simultaneousGesture(
             RotateGesture(minimumAngleDelta: .degrees(6))
-                .onChanged { liveRotation = $0.rotation.degrees }
+                .onChanged {
+                    liveRotation = CellMath.snappedDegrees(cell.rotation + $0.rotation.degrees) - cell.rotation
+                }
                 .onEnded { value in
-                    cell.rotation = CellMath.normalizedDegrees(cell.rotation + value.rotation.degrees)
+                    cell.rotation = CellMath.normalizedDegrees(
+                        CellMath.snappedDegrees(cell.rotation + value.rotation.degrees))
                     liveRotation = 0
                 }
         )
